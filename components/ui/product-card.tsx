@@ -12,9 +12,26 @@ interface Product {
   description: string;
 }
 
-export function ProductCard({ product }: { product: Product }) {
-  console.log('🎴 ProductCard recibió:', product);
+// Función para limpiar precio HTML (remover &nbsp;, símbolo $, etc)
+function formatPrice(price: string | undefined): string {
+  if (!price) return 'Precio no disponible';
 
+  // Remover HTML entities y símbolos
+  let clean = price
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'");
+
+  // Remover el símbolo $ si quieres formato limpio
+  // clean = clean.replace(/\$/g, '$ ');
+
+  return clean.trim();
+}
+
+export function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/product/${product.slug}`}
@@ -41,7 +58,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name || 'Sin nombre'}
         </h3>
         <p className="text-lg text-gray-700 font-medium">
-          {product.price || 'Sin precio'}
+          {formatPrice(product.price)}
         </p>
       </div>
     </Link>

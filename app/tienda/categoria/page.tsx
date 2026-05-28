@@ -1,8 +1,7 @@
 import { Suspense } from 'react';
 import Grid from 'components/grid';
 import ProductGridItems from 'components/layout/product-grid-items';
-import { defaultSort, sorting } from 'lib/constants';
-import { getProducts } from 'lib/shopify';
+import { getProducts } from 'lib/woocommerce';
 import { ProductGridSkeleton } from '@/components/ui/skeleton';
 
 export const metadata = {
@@ -14,10 +13,9 @@ async function AllProductsGrid({
 }: {
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const { sort, q: searchValue } = searchParams as { [key: string]: string };
-  const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
+  const { q: searchValue } = searchParams as { [key: string]: string };
 
-  const products = await getProducts({ sortKey, reverse, query: searchValue });
+  const products = await getProducts({ query: searchValue });
 
   return products.length > 0 ? (
     <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">

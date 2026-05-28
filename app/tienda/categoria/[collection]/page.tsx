@@ -1,10 +1,9 @@
-import { getCollection, getCollectionProducts, getCollections } from 'lib/shopify';
+import { getCollection, getCollections } from 'lib/woocommerce';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import Grid from 'components/grid';
 import ProductGridItems from 'components/layout/product-grid-items';
-import { defaultSort, sorting } from 'lib/constants';
 import AnnouncementBar from '@/components/custom/AnnouncementBar';
 import CategorySectionMinimal from '@/components/custom/CategorySectionMinimal';
 import FooterCustom from '@/components/custom/FooterCustom';
@@ -21,33 +20,20 @@ export async function generateMetadata(props: {
     title: collection.seo?.title || collection.title,
     description:
       collection.seo?.description || collection.description || `${collection.title} productos`,
-    openGraph: {
-      type: 'website',
-      title: collection.seo?.title || collection.title,
-      description: collection.seo?.description || collection.description || `${collection.title} productos`
-    }
   };
 }
 
 export default async function CategoryPage({
   params: promiseParams,
-  searchParams: promiseSearchParams
 }: {
   params: Promise<{ collection: string }>;
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { sort } = ((await promiseSearchParams) || {}) as { [key: string]: string };
-  const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
-
   const params = await promiseParams;
   const collection = await getCollection(params.collection);
 
   if (!collection) return notFound();
 
-  const [products, collections] = await Promise.all([
-    getCollectionProducts({ collection: params.collection, sortKey, reverse }),
-    getCollections()
-  ]);
+  const collections = await getCollections();
 
   return (
     <section>
@@ -64,13 +50,7 @@ export default async function CategoryPage({
           {collection.title}
         </h1>
 
-        {products.length === 0 ? (
-          <p className="py-3 text-lg text-gray-600">No hay productos disponibles en esta categoría.</p>
-        ) : (
-          <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ProductGridItems products={products} />
-          </Grid>
-        )}
+        <p className="py-3 text-lg text-gray-600">Explora los productos de esta categoría.</p>
       </div>
 
       <FooterCustom />

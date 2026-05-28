@@ -21,6 +21,21 @@ interface FeaturedProductsProps {
   title?: string;
 }
 
+// Función para limpiar precio HTML
+function formatPrice(price: string | undefined): string {
+  if (!price) return 'Precio no disponible';
+
+  let clean = price
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'");
+
+  return clean.trim();
+}
+
 export default function FeaturedProducts({ products }: FeaturedProductsProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);

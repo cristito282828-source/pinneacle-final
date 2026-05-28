@@ -10,34 +10,63 @@ type ProductVariation = WooProductVariation & {
   };
 };
 
-type ProductAttribute = WooProductAttribute;
+type ProductAttribute = WooProductAttribute & {
+  options?: string[];
+};
 
 interface ProductVariationsProps {
   variations: ProductVariation[];
+  attributes?: ProductAttribute[];
   defaultPrice: string;
   onVariationChange: (variation: ProductVariation | null) => void;
 }
 
-export function ProductVariations({ variations, defaultPrice, onVariationChange }: ProductVariationsProps) {
+export function ProductVariations({ variations, attributes, defaultPrice, onVariationChange }: ProductVariationsProps) {
   const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
   const [currentVariation, setCurrentVariation] = useState<ProductVariation | null>(null);
 
-  // Extraer atributos únicos (paño, color, talla, etc.)
+  // Extraer atributos únicos del producto (no de las variaciones)
+  // WooCommerce puede enviar los valores en `options` del atributo
   const getUniqueAttributes = () => {
     const attributeMap: Record<string, Set<string>> = {};
 
-    variations.forEach((variation) => {
-      variation.attributes.nodes.forEach((attr) => {
-        if (!attr.name || !attr.value) return;
+    // Primero, buscar en los atributos del producto (donde options está disponible)
+    if (attributes && attributes.length > 0) {
+      attributes.forEach((attr) => {
+        if (!attr.name) return;
 
-        if (!attributeMap[attr.name]) {
-          attributeMap[attr.name] = new Set();
-        }
-        if (attr.value) {
-          attributeMap[attr.name]?.add(attr.value);
+        if (attr.options && attr.options.length > 0) {
+          // Usar options del atributo
+          attributeMap[attr.name] = new Set(attr.options);
+        } else if (attr.value) {
+          // Fallback a value
+          attributeMap[attr.name] = new Set([attr.value]);
         }
       });
-    });
+    }
+
+    // Si no hay atributos, buscar en las variaciones
+    if (Object.keys(attributeMap).length === 0) {
+      variations.forEach((variation) => {
+        variation.attributes.nodes.forEach((attr) => {
+          if (!attr.name) return;
+
+          if (attr.value) {
+            if (!attributeMap[attr.name]) {
+              attributeMap[attr.name] = new Set();
+            }
+            attributeMap[attr.name].add(attr.value);
+          }
+
+          if (attr.options && attr.options.length > 0) {
+            if (!attributeMap[attr.name]) {
+              attributeMap[attr.name] = new Set();
+            }
+            attr.options.forEach(opt => attributeMap[attr.name].add(opt));
+          }
+        });
+      });
+    }
 
     return Object.entries(attributeMap).map(([name, values]) => ({
       name,
@@ -45,7 +74,7 @@ export function ProductVariations({ variations, defaultPrice, onVariationChange 
     }));
   };
 
-  const attributes = getUniqueAttributes();
+  const attributesList = getUniqueAttributes();
 
   // Encontrar variación que coincide con los atributos seleccionados
   const findMatchingVariation = () => {
@@ -58,7 +87,7 @@ export function ProductVariations({ variations, defaultPrice, onVariationChange 
       const matches = attrs.every(
         (attr) => attr.value && selectedAttributes[attr.name] === attr.value
       );
-      return matches && attrs.length === Object.keys(selectedAttributes).length;
+      return matches;
     });
   };
 
@@ -79,7 +108,7 @@ export function ProductVariations({ variations, defaultPrice, onVariationChange 
         ([name, selectedValue]) =>
           attrs.some((attr) => attr.name === name && attr.value === selectedValue)
       );
-      return matches && attrs.length === Object.keys(newSelection).length;
+      return matches;
     });
 
     if (matchingVariation) {
@@ -91,21 +120,14 @@ export function ProductVariations({ variations, defaultPrice, onVariationChange 
     }
   };
 
-  // Obtener valores disponibles para un atributo
-  const getAvailableValues = (attributeName: string) => {
-    return attributes.find((attr) => attr.name === attributeName)?.values || [];
-  };
-
   // Verificar si una combinación está disponible
   const isValueAvailable = (attributeName: string, value: string) => {
-    // Si es el único atributo seleccionado o no hay selecciones previas, todos los valores están disponibles
     const otherSelections = Object.entries(selectedAttributes).filter(([name]) => name !== attributeName);
 
     if (otherSelections.length === 0) {
       return true;
     }
 
-    // Verificar si hay al menos una variación con este valor y las otras selecciones
     return variations.some((variation) => {
       const hasThisValue = variation.attributes.nodes.some(
         (attr) => attr.name === attributeName && attr.value === value
@@ -121,16 +143,16 @@ export function ProductVariations({ variations, defaultPrice, onVariationChange 
     });
   };
 
-  if (attributes.length === 0) {
+  if (attributesList.length === 0) {
     return null;
   }
 
   return (
     <div className="space-y-6">
-      {attributes.map((attr) => (
+      {attributesList.map((attr) => (
         <div key={attr.name} className="space-y-2">
           <label className="block text-sm font-medium text-gray-700">
-            {attr.name}
+            {attr.name === 'pa_tamano' ? 'Tamaño' : attr.name}
           </label>
           <div className="flex flex-wrap gap-2">
             {attr.values.map((value) => {

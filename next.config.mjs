@@ -26,6 +26,16 @@ const nextConfig = {
         protocol: 'https',
         hostname: '**.hostingersite.com',
         pathname: '/**'
+      },
+      {
+        protocol: 'https',
+        hostname: 'dev-pinneacle.pantheonsite.io',
+        pathname: '/**'
+      },
+      {
+        protocol: 'https',
+        hostname: '**.pantheonsite.io',
+        pathname: '/**'
       }
     ]
   },

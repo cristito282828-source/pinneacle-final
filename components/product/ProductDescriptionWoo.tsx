@@ -9,6 +9,22 @@ import type { WooProductAttribute, WooProductVariation } from '@/lib/woocommerce
 
 type ProductAttribute = WooProductAttribute;
 
+// Función para limpiar precio HTML (remover &nbsp;, símbolo $, etc)
+function formatPrice(price: string | undefined): string {
+  if (!price) return 'Precio no disponible';
+
+  // Remover HTML entities y símbolos
+  let clean = price
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'");
+
+  return clean.trim();
+}
+
 type ProductVariation = WooProductVariation & {
   databaseId?: number;
   attributes: {
@@ -99,8 +115,8 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
   const isVariable = product.__typename === 'VariableProduct';
   const variations = isVariable ? product.variations?.nodes || [] : [];
 
-  // Obtener precio y stock actual
-  const currentPrice = selectedVariation?.price || product.price || 'Precio no disponible';
+  // Obtener precio y stock actual (formateado para remover HTML)
+  const currentPrice = formatPrice(selectedVariation?.price || product.price);
   const currentStockStatus = selectedVariation?.stockStatus || product.stockStatus;
   const stockQuantity = selectedVariation?.stockQuantity;
 
@@ -181,7 +197,7 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
           </p>
           {product.salePrice && product.regularPrice && product.regularPrice !== product.salePrice && (
             <p className="text-sm text-gray-500 line-through">
-              {product.regularPrice}
+              {formatPrice(product.regularPrice)}
             </p>
           )}
         </div>
@@ -225,7 +241,8 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
         <div className="py-4">
           <ProductVariations
             variations={variations}
-            defaultPrice={product.price || 'Precio no disponible'}
+            attributes={product.attributes?.nodes}
+            defaultPrice={formatPrice(product.price)}
             onVariationChange={handleVariationChange}
           />
         </div>
