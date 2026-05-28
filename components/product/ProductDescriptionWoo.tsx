@@ -14,7 +14,7 @@ function formatPrice(price: string | undefined): string {
   if (!price) return 'Precio no disponible';
 
   // Remover HTML entities y símbolos
-  let clean = price
+  const clean = price
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -108,6 +108,7 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
   const [quantity, setQuantity] = useState(1);
   const [selectedVariation, setSelectedVariation] = useState<ProductVariation | null>(null);
   const [openAccordion, setOpenAccordion] = useState<number | null>(null);
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
   const { addToCart } = useCart();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -127,9 +128,12 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
     setOpenAccordion(openAccordion === index ? null : index);
   };
 
-  const handleVariationChange = (variation: ProductVariation | null) => {
+  const handleVariationChange = (variation: ProductVariation | null, selectedValues?: Record<string, string>) => {
     setSelectedVariation(variation);
-    setQuantity(1); // Reset quantity when variation changes
+    if (selectedValues) {
+      setSelectedAttributes(selectedValues);
+    }
+    setQuantity(1);
   };
 
   const handleQuantityChange = (change: number) => {
@@ -148,13 +152,15 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
     const productId = selectedVariation?.databaseId || product.databaseId || product.id;
 
     // Preparar datos del producto para evitar fetching innecesario
-    // Nota: Pasamos datos mínimos ya que el carrito es local
+    const priceStr = selectedVariation?.price || product.price;
+    const regularPriceStr = selectedVariation?.regularPrice || product.regularPrice;
+
     const productData: any = {
       title: product.name,
       handle: product.slug,
       priceRange: {
-        minVariantPrice: { amount: product.price || '0', currencyCode: 'CLP' },
-        maxVariantPrice: { amount: product.price || '0', currencyCode: 'CLP' }
+        minVariantPrice: { amount: priceStr || '0', currencyCode: 'CLP' },
+        maxVariantPrice: { amount: priceStr || '0', currencyCode: 'CLP' }
       },
       featuredImage: product.image ? {
         url: product.image.sourceUrl,
@@ -164,9 +170,25 @@ export function ProductDescriptionWoo({ product }: ProductDescriptionWooProps) {
       } : undefined
     };
 
+    // Datos de variación para el carrito
+    // Extraer el tamaño seleccionado de selectedAttributes (que tiene el valor real)
+    const selectedSize = selectedVariation?.attributes?.nodes?.find(a => a.name === 'pa_tamano')?.value;
+    // Si no tiene value en atributos, buscar en selectedAttributes
+    const sizeFromSelection = selectedAttributes?.['pa_tamano'] || selectedSize;
+
+    const variationData: any = selectedVariation ? {
+      id: selectedVariation.databaseId || selectedVariation.id,
+      name: selectedVariation.name,
+      price: priceStr,
+      regularPrice: regularPriceStr,
+      image: selectedVariation.image?.sourceUrl,
+      imageAlt: selectedVariation.image?.altText || product.name,
+      size: sizeFromSelection || null
+    } : null;
+
     try {
       setIsAdding(true);
-      const success = await addToCart(String(productId), quantity, productData);
+      const success = await addToCart(String(productId), quantity, productData, variationData);
 
       if (success) {
         // El carrito se abrirá automáticamente

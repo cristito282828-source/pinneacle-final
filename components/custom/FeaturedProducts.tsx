@@ -25,7 +25,7 @@ interface FeaturedProductsProps {
 function formatPrice(price: string | undefined): string {
   if (!price) return 'Precio no disponible';
 
-  let clean = price
+  const clean = price
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')

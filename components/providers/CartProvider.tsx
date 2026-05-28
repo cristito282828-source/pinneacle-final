@@ -8,9 +8,14 @@ interface LocalCartItem {
   productId: string;
   productName: string;
   productSlug: string;
+  // Datos de variación
+  variationId?: string;
   variationName?: string;
+  variationSize?: string;
   price: number;
   priceDisplay: string;
+  regularPrice?: number;
+  regularPriceDisplay?: string;
   quantity: number;
   image?: {
     sourceUrl?: string;
@@ -36,7 +41,7 @@ interface CartContextType {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (productId: string, quantity?: number, productData?: any) => Promise<boolean>;
+  addToCart: (productId: string, quantity?: number, productData?: any, variationData?: any) => Promise<boolean>;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -150,7 +155,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addToCart = useCallback(async (
     productId: string,
     quantity: number = 1,
-    productData?: any
+    productData?: any,
+    variationData?: any
   ): Promise<boolean> => {
     try {
       setIsLoading(true);
@@ -166,19 +172,40 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
-      // Extraer precio numérico
-      const priceNum = parsePrice(String(product.priceRange?.minVariantPrice?.amount || product.priceRange?.maxVariantPrice?.amount || '0'));
+      // Extraer precio de variación o del producto
+      const variationPrice = variationData?.price || product.priceRange?.minVariantPrice?.amount || product.priceRange?.maxVariantPrice?.amount || '0';
+      const priceNum = parsePrice(String(variationPrice));
+      const regularPriceNum = variationData?.regularPrice ? parsePrice(String(variationData.regularPrice)) : priceNum;
+
+      // Datos de variación para el carrito
+      const cartVariationData = {
+        variationId: variationData?.id || null,
+        variationName: variationData?.name || null,
+        variationSize: variationData?.size || null
+      };
 
       setCart(prevCart => {
-        // Buscar si el producto ya está en el carrito
+        // Si hay variación, buscar por productId + variationId
+        // Si no hay variación, buscar solo por productId
+        const searchKey = variationData?.id
+          ? `${productId}-${variationData.id}`
+          : productId;
+
+        // Buscar si el producto con esta variación ya está en el carrito
         const existingItem = prevCart?.contents.nodes.find(
-          item => item.productId === productId
+          item => variationData?.id
+            ? item.productId === productId && item.variationId === variationData.id
+            : item.productId === productId
         );
 
         if (existingItem) {
           // Actualizar cantidad
           const updatedNodes = prevCart!.contents.nodes.map(item => {
-            if (item.productId === productId) {
+            const isMatch = variationData?.id
+              ? item.productId === productId && item.variationId === variationData.id
+              : item.productId === productId;
+
+            if (isMatch) {
               const newQuantity = item.quantity + quantity;
               const newTotal = item.price * newQuantity;
               return {
@@ -198,18 +225,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
           };
         } else {
           // Agregar nuevo item
-          const priceNum = parsePrice(String(product.priceRange?.minVariantPrice?.amount || product.priceRange?.maxVariantPrice?.amount || '0'));
           const newItem: LocalCartItem = {
-            key: `${productId}-${Date.now()}`,
+            key: searchKey,
             productId: productId,
             productName: product.title,
             productSlug: product.handle,
+            variationId: cartVariationData.variationId,
+            variationName: cartVariationData.variationName,
+            variationSize: cartVariationData.variationSize,
             price: priceNum,
             priceDisplay: formatCLP(priceNum * quantity),
+            regularPrice: regularPriceNum !== priceNum ? regularPriceNum : undefined,
+            regularPriceDisplay: regularPriceNum !== priceNum ? formatCLP(regularPriceNum * quantity) : undefined,
             quantity,
-            image: product.featuredImage ? {
-              sourceUrl: product.featuredImage.url,
-              altText: product.featuredImage.altText
+            image: variationData?.image || product.featuredImage ? {
+              sourceUrl: variationData?.image || product.featuredImage.url,
+              altText: variationData?.imageAlt || product.featuredImage.altText
             } : undefined
           };
 

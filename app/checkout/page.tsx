@@ -65,7 +65,8 @@ export default function CheckoutPage() {
       const productName = item.productName;
       const quantity = item.quantity;
       const price = item.priceDisplay;
-      message += `${quantity}x ${productName} - ${price}%0A`;
+      const sizeInfo = item.variationSize ? ` (${item.variationSize} ml)` : '';
+      message += `${quantity}x ${productName}${sizeInfo} - ${price}%0A`;
     });
 
     message += `%0A*TOTAL: ${cart.total}*%0A`;

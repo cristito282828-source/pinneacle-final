@@ -17,7 +17,7 @@ function formatPrice(price: string | undefined): string {
   if (!price) return 'Precio no disponible';
 
   // Remover HTML entities y símbolos
-  let clean = price
+  const clean = price
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')

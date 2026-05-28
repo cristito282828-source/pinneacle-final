@@ -4,11 +4,9 @@ import Image from 'next/image';
 
 import { Search, User, Menu, X, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import CartModal from 'components/cart/modal';
 import { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
-import type { Collection } from 'lib/shopify/types';
-import SearchComponent from 'components/layout/navbar/search';
+import { CartDrawer } from 'components/cart/CartDrawer';
 
 // IMPORTANTE: Verificar que estas colecciones existan en Shopify con estos handles exactos
 // Ajustar los handles según las colecciones reales en tu tienda Shopify
@@ -20,10 +18,9 @@ const navLinks = [
 
 interface NavbarIntegratedProps {
   variant?: 'transparent' | 'solid';
-  collections?: Collection[];
 }
 
-export default function NavbarIntegrated({ variant = 'transparent', collections = [] }: NavbarIntegratedProps) {
+export default function NavbarIntegrated({ variant = 'transparent' }: NavbarIntegratedProps) {
   const pathname = usePathname();
   const categoriesDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -37,8 +34,8 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
   const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
 
-  // Filtrar colecciones visibles (excluir "All" y las ocultas)
-  const visibleCollections = collections.filter(c => c.handle !== '' && !c.handle.startsWith('hidden'));
+  // Collections removed - using WooCommerce instead of Shopify
+  // const visibleCollections = collections.filter(c => c.handle !== '' && !c.handle.startsWith('hidden'));
 
   useEffect(() => {
     // Si la variante es sólida, no necesitamos el listener de scroll.
@@ -111,22 +108,20 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-white"></span>
                     </button>
 
-                    {/* Dropdown de categorías */}
+                    {/* Dropdown de categorías - deshabilitado, usando WooCommerce */}
                     {isCategoriesOpen && (
                       <div className="absolute top-full left-0 mt-2 w-64 bg-white shadow-2xl border border-gray-200 rounded-lg overflow-hidden z-[100] animate-slideDownFade">
                         <div className="p-4">
                           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Categorías</p>
                           <div className="space-y-2">
-                            {visibleCollections.map((collection) => (
-                              <Link
-                                key={collection.handle}
-                                href={`/search/${collection.handle}`}
-                                className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#2d7a3e] rounded-md transition-colors"
-                                onClick={() => setIsCategoriesOpen(false)}
-                              >
-                                {collection.title}
-                              </Link>
-                            ))}
+                            {/* Usar link a búsqueda general */}
+                            <Link
+                              href="/search"
+                              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#2d7a3e] rounded-md transition-colors"
+                              onClick={() => setIsCategoriesOpen(false)}
+                            >
+                              Ver todos los productos
+                            </Link>
                           </div>
                         </div>
                       </div>
@@ -175,7 +170,9 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
                       </div>
                     }
                   >
-                    <SearchComponent />
+                    <Link href="/search" className="p-2 rounded-full transition-colors hover:bg-white/20" aria-label="Buscar">
+                      <Search className="h-5 w-5 text-white" />
+                    </Link>
                   </Suspense>
                 </div>
 
@@ -196,7 +193,9 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Suspense fallback={<div className="h-10 bg-gray-100 rounded-lg animate-pulse" />}>
-                        <SearchComponent />
+                        <Link href="/search" className="p-2 rounded-full transition-colors hover:bg-white/20" aria-label="Buscar">
+                      <Search className="h-5 w-5 text-white" />
+                    </Link>
                       </Suspense>
                     </div>
                   </div>
@@ -205,10 +204,10 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
                 <Link href="/account" className="p-2 rounded-full transition-colors hover:bg-white/20" aria-label="Mi cuenta">
                   <User className="h-5 w-5 text-white" />
                 </Link>
-                {/* Integrar carrito de Shopify */}
+                {/* Integrar carrito de WooCommerce */}
                 <div className="[&_svg]:text-white [&_svg]:hover:text-gray-200">
                   <Suspense fallback={null}>
-                    <CartModal />
+                    <CartDrawer />
                   </Suspense>
                 </div>
               </div>
@@ -270,22 +269,19 @@ export default function NavbarIntegrated({ variant = 'transparent', collections 
                   <ChevronDown className={`h-5 w-5 transition-transform duration-300 ${isMobileCategoriesOpen ? 'rotate-180' : ''}`} />
                 </button>
 
-                {/* Submenu de categorías */}
+                {/* Submenu de categorías - deshabilitado */}
                 {isMobileCategoriesOpen && (
                   <div className="mt-3 ml-4 space-y-3 animate-slideDownFade">
-                    {visibleCollections.map((collection) => (
-                      <Link
-                        key={collection.handle}
-                        href={`/search/${collection.handle}`}
-                        className="block text-base text-gray-600 hover:text-[#2d7a3e] transition-colors"
-                        onClick={() => {
-                          setIsMobileMenuOpen(false);
-                          setIsMobileCategoriesOpen(false);
-                        }}
-                      >
-                        {collection.title}
-                      </Link>
-                    ))}
+                    <Link
+                      href="/search"
+                      className="block text-base text-gray-600 hover:text-[#2d7a3e] transition-colors"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setIsMobileCategoriesOpen(false);
+                      }}
+                    >
+                      Ver todos los productos
+                    </Link>
                   </div>
                 )}
               </div>

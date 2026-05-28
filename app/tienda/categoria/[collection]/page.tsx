@@ -2,11 +2,10 @@ import { getCollection, getCollections } from 'lib/woocommerce';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import Grid from 'components/grid';
-import ProductGridItems from 'components/layout/product-grid-items';
 import AnnouncementBar from '@/components/custom/AnnouncementBar';
 import CategorySectionMinimal from '@/components/custom/CategorySectionMinimal';
 import FooterCustom from '@/components/custom/FooterCustom';
+import { WooNavbar } from '@/components/layout/navbar/woo-navbar';
 
 export async function generateMetadata(props: {
   params: Promise<{ collection: string }>;
@@ -38,9 +37,10 @@ export default async function CategoryPage({
   return (
     <section>
       <AnnouncementBar />
+      <WooNavbar />
 
       {/* Categorías minimalistas */}
-      <div className="bg-white">
+      <div className="bg-white pt-24">
         <CategorySectionMinimal collections={collections} />
       </div>
 

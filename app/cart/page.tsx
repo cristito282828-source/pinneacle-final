@@ -10,9 +10,13 @@ interface LocalCartItem {
   productId: string;
   productName: string;
   productSlug: string;
+  variationId?: string;
   variationName?: string;
+  variationSize?: string;
   price: number;
   priceDisplay: string;
+  regularPrice?: number;
+  regularPriceDisplay?: string;
   quantity: number;
   image?: {
     sourceUrl?: string;
@@ -90,9 +94,9 @@ function CartItemCard({ item, onUpdateQuantity, onRemove }: {
               {item.productName}
             </Link>
 
-            {item.variationName && (
+            {item.variationSize && (
               <p className="text-sm text-gray-500 mt-1">
-                {item.variationName}
+                Tamaño: {item.variationSize} ml
               </p>
             )}
 

@@ -107,9 +107,9 @@ export function CartDrawer() {
                       {item.productName}
                     </Link>
 
-                    {item.variationName && (
+                    {item.variationSize && (
                       <p className="text-xs text-gray-500 mt-1">
-                        {item.variationName}
+                        Tamaño: {item.variationSize} ml
                       </p>
                     )}
 

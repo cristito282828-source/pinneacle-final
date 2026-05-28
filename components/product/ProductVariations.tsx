@@ -18,7 +18,7 @@ interface ProductVariationsProps {
   variations: ProductVariation[];
   attributes?: ProductAttribute[];
   defaultPrice: string;
-  onVariationChange: (variation: ProductVariation | null) => void;
+  onVariationChange: (variation: ProductVariation | null, selectedValues?: Record<string, string>) => void;
 }
 
 export function ProductVariations({ variations, attributes, defaultPrice, onVariationChange }: ProductVariationsProps) {
@@ -55,14 +55,14 @@ export function ProductVariations({ variations, attributes, defaultPrice, onVari
             if (!attributeMap[attr.name]) {
               attributeMap[attr.name] = new Set();
             }
-            attributeMap[attr.name].add(attr.value);
+            attributeMap[attr.name]!.add(attr.value);
           }
 
           if (attr.options && attr.options.length > 0) {
             if (!attributeMap[attr.name]) {
               attributeMap[attr.name] = new Set();
             }
-            attr.options.forEach(opt => attributeMap[attr.name].add(opt));
+            attr.options.forEach(opt => attributeMap[attr.name]!.add(opt));
           }
         });
       });
@@ -93,30 +93,33 @@ export function ProductVariations({ variations, attributes, defaultPrice, onVari
 
   const handleAttributeChange = (attributeName: string, value: string) => {
     const newSelection = { ...selectedAttributes, [attributeName]: value };
-
-    // Si deselecciona, remover del estado
-    if (!value) {
-      delete newSelection[attributeName];
-    }
-
     setSelectedAttributes(newSelection);
 
     // Buscar variación que coincida
-    const matchingVariation = variations.find((variation) => {
+    let matchingVariation = variations.find((variation) => {
       const attrs = variation.attributes.nodes;
-      const matches = Object.entries(newSelection).every(
-        ([name, selectedValue]) =>
-          attrs.some((attr) => attr.name === name && attr.value === selectedValue)
-      );
+      const matches = Object.entries(newSelection).every(([name, selectedValue]) => {
+        return attrs.some((attr) => {
+          const nameMatches = attr.name === name;
+          const valueMatches = attr.value && attr.value === selectedValue;
+          const emptyButMatches = !attr.value;
+          return nameMatches && (valueMatches || emptyButMatches);
+        });
+      });
       return matches;
     });
 
+    // Si no se encontró, tomar la primera variación disponible
+    if (!matchingVariation && variations.length > 0) {
+      matchingVariation = variations[0];
+    }
+
     if (matchingVariation) {
       setCurrentVariation(matchingVariation);
-      onVariationChange(matchingVariation);
+      onVariationChange(matchingVariation, newSelection);
     } else {
       setCurrentVariation(null);
-      onVariationChange(null);
+      onVariationChange(null, newSelection);
     }
   };
 
@@ -162,7 +165,7 @@ export function ProductVariations({ variations, attributes, defaultPrice, onVari
               return (
                 <button
                   key={value}
-                  onClick={() => handleAttributeChange(attr.name, isSelected ? '' : value)}
+                  onClick={() => handleAttributeChange(attr.name, value)}
                   disabled={!isAvailable && !isSelected}
                   className={`px-4 py-2 border-2 rounded-md text-sm font-medium transition-all ${
                     isSelected
