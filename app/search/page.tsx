@@ -7,6 +7,19 @@ import Link from 'next/link';
 
 import { Metadata } from 'next';
 
+// Función para formatear precio (remover HTML entities)
+function formatPrice(price: string | undefined | null): string {
+  if (!price) return 'Precio no disponible';
+  return price
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .trim();
+}
+
 export const metadata: Metadata = {
   title: 'Todos los Productos',
   description: 'Explora nuestro catálogo completo de ropa deportiva, accesorios y artículos para el hogar y mascotas.',
@@ -97,7 +110,7 @@ export default async function SearchPage() {
                     {product.name}
                   </h3>
                   <p className="text-lg text-gray-700 font-medium mb-2">
-                    {product.price}
+                    {formatPrice(product.price)}
                   </p>
 
                   {/* Stock status */}
