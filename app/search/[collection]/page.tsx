@@ -12,6 +12,9 @@ import {
 
 import { Metadata } from 'next';
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 export async function generateMetadata({
   params,
 }: {

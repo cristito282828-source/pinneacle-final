@@ -7,6 +7,9 @@ import CategorySectionMinimal from '@/components/custom/CategorySectionMinimal';
 import FooterCustom from '@/components/custom/FooterCustom';
 import { WooNavbar } from '@/components/layout/navbar/woo-navbar';
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 export async function generateMetadata(props: {
   params: Promise<{ collection: string }>;
 }): Promise<Metadata> {

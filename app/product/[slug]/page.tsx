@@ -11,6 +11,9 @@ import { JsonLdScript } from '@/lib/json-ld-script';
  * Next.js 15: params es async y debe ser awaitedd
  */
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;

@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   description: 'Explora nuestro catálogo completo de ropa deportiva, accesorios y artículos para el hogar y mascotas.',
 };
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 async function getAllProducts() {
   try {
     const { woocommerceFetch } = await import('@/lib/woocommerce');

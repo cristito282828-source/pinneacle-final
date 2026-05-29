@@ -26,6 +26,9 @@ export const metadata = {
   keywords: 'perfumería, belleza, cuidado personal, cosméticos, tienda online, Pinneacle Perfumería',
 };
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 async function getFeaturedProducts() {
   try {
     console.log('📦 Fetching productos...');

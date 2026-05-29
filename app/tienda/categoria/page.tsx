@@ -8,6 +8,9 @@ export const metadata = {
   title: 'Tienda',
 }
 
+// Revalidar cada 60 segundos para mantener productos actualizados
+export const revalidate = 60;
+
 async function AllProductsGrid({
   searchParams
 }: {
